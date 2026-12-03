@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai Anumolu — Microsoft Dynamics 365 &amp; Power Platform Developer</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono (with system font fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Theme Variables
+       ========================================================================== */
+    :root {
+      --bg: #0b0b0d;
+      --surface: #121216;
+      --surface-hover: rgba(255, 255, 255, 0.035);
+      --pill-bg: rgba(255, 255, 255, 0.045);
+      --pill-border: rgba(255, 255, 255, 0.09);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --dot-color: rgba(255, 255, 255, 0.075);
+      --accent: #ec4899;
+      --accent-soft: rgba(236, 72, 153, 0.14);
+      --live-dot: #10b981;
+      --nav-bg: rgba(11, 11, 13, 0.82);
+      --modal-backdrop: rgba(0, 0, 0, 0.72);
+      --modal-bg: #121216;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.55);
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f9f9fb;
+      --surface: #ffffff;
+      --surface-hover: rgba(0, 0, 0, 0.03);
+      --pill-bg: rgba(0, 0, 0, 0.035);
+      --pill-border: rgba(0, 0, 0, 0.09);
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --border: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.18);
+      --dot-color: rgba(0, 0, 0, 0.085);
+      --accent: #db2777;
+      --accent-soft: rgba(219, 39, 119, 0.1);
+      --live-dot: #059669;
+      --nav-bg: rgba(249, 249, 251, 0.85);
+      --modal-backdrop: rgba(24, 24, 27, 0.45);
+      --modal-bg: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.16);
+    }
+
+    /* ==========================================================================
+       2. Base Reset & Dot-Grid Canvas
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       3. Layout Container & Top Navigation
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .monogram {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    .monogram-dot {
+      color: var(--accent);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      transition: color 0.18s ease;
+      padding: 4px 2px;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-sun,
+    .icon-moon {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    /* Show sun in dark mode, moon in light mode */
+    html[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    html[data-theme="light"] .icon-sun {
+      display: none;
+    }
+
+    /* ==========================================================================
+       4. Main Content & Section Rhythm
+       ========================================================================== */
+    main {
+      padding-top: 72px;
+      padding-bottom: 88px;
+    }
+
+    .section {
+      padding-top: 56px;
+      margin-top: 56px;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: 84px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-heading {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       5. Hero / Intro & Single-Element Greeting Cycle
+       ========================================================================== */
+    .hero-headline {
+      font-size: clamp(1.95rem, 4.6vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.42;
+      color: var(--text-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.28em;
+      row-gap: 0.1em;
+      margin-bottom: 24px;
+    }
+
+    /* Inline-block container with overflow: hidden and generous vertical padding
+       + compensating negative margins so tall/descender glyphs & '!' never clip */
+    .greeting-btn {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: baseline;
+      text-align: left;
+      line-height: 1.42;
+      padding-top: 0.16em;
+      padding-bottom: 0.24em;
+      margin-top: -0.16em;
+      margin-bottom: -0.24em;
+      color: var(--greeting-color, #34d399);
+      border-bottom: 1.5px dotted currentColor;
+      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+    }
+
+    .greeting-word {
+      display: inline-block;
+      white-space: nowrap;
+      line-height: 1.42;
+      will-change: transform, opacity;
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .greeting-word.is-outgoing {
+      opacity: 0;
+      transform: translateY(-32%);
+      transition: transform 0.18s cubic-bezier(0.4, 0, 1, 1), opacity 0.18s ease;
+    }
+
+    .greeting-word.is-pre-enter {
+      opacity: 0;
+      transform: translateY(32%);
+      transition: none;
+    }
+
+    .greeting-word.is-incoming {
+      opacity: 1;
+      transform: translateY(0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    /* Hidden measurer matching exact hero headline typography */
+    .greeting-measurer {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      visibility: hidden;
+      pointer-events: none;
+      white-space: nowrap;
+      font-family: var(--font-sans);
+      font-size: clamp(1.95rem, 4.6vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.42;
+    }
+
+    .hero-name {
+      white-space: nowrap;
+    }
+
+    .hero-bio {
+      font-size: 1.02rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      max-width: 660px;
+      margin-bottom: 22px;
+    }
+
+    .say-hello-trigger {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.1em;
+      background: none;
+      border: none;
+      border-bottom: none;
+      padding: 0;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      text-decoration: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .say-hello-trigger:hover {
+      color: #ffffff;
+      opacity: 0.9;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .say-hello-trigger:focus-visible {
+      text-decoration: none;
+    }
+
+    html[data-theme="light"] .say-hello-trigger {
+      color: #111114;
+    }
+
+    html[data-theme="light"] .say-hello-trigger:hover {
+      color: #111114;
+    }
+
+    .wave-hand {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: -0.05em;
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      transform-origin: 70% 70%;
+      white-space: nowrap;
+      transition: max-width 0.25s ease, opacity 0.25s ease, margin-left 0.25s ease;
+    }
+
+    .wave-hand.is-waving {
+      max-width: 1.5em;
+      opacity: 1;
+      margin-left: 0.25em;
+      animation: wave-hand 1.6s ease-in-out 1;
+    }
+
+    @keyframes wave-hand {
+      0% { transform: rotate(0deg); }
+      15% { transform: rotate(18deg); }
+      30% { transform: rotate(-12deg); }
+      45% { transform: rotate(16deg); }
+      60% { transform: rotate(-10deg); }
+      75% { transform: rotate(12deg); }
+      90% { transform: rotate(-4deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .status-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .status-dot-wrap {
+      position: relative;
+      width: 10px;
+      height: 10px;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-dot-ping {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-color: var(--live-dot);
+      opacity: 0.65;
+      animation: statusPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .status-dot-core {
+      position: relative;
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--live-dot);
+    }
+
+    @keyframes statusPing {
+      75%, 100% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
+    }
+
+    .status-strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       6. /experience & Expandable Rows
+       ========================================================================== */
+    .action-link {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .action-link:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .row-list {
+      border-top: 1px solid var(--border);
+    }
+
+    .exp-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exp-trigger {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 8px;
+      margin: 0 -8px;
+      width: calc(100% + 16px);
+      border-radius: var(--radius-sm);
+      text-align: left;
+      transition: background-color 0.16s ease;
+    }
+
+    .exp-trigger:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .exp-static {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    .exp-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .exp-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .exp-company {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .exp-role {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .exp-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .exp-badge-current {
+      color: var(--live-dot);
+    }
+
+    .exp-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease, color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .exp-item.is-open .exp-chevron {
+      transform: rotate(180deg);
+      color: var(--text-primary);
+    }
+
+    .exp-details {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      opacity: 0;
+    }
+
+    .exp-item.is-open > .exp-details {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .exp-details-inner {
+      overflow: hidden;
+    }
+
+    .exp-details-content {
+      padding: 0 0 20px 0;
+      font-size: 0.89rem;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    .exp-meta-line {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .nested-projects-header {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 14px 0 8px 0;
+    }
+
+    .nested-projects {
+      border-left: 2px solid var(--accent-soft);
+      padding-left: 14px;
+      margin-left: 2px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nested-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nested-item:last-child {
+      border-bottom: none;
+    }
+
+    .nested-trigger {
+      width: calc(100% + 12px);
+      margin: 0 -6px;
+      padding: 11px 6px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: background-color 0.16s ease;
+    }
+
+    .nested-trigger:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .nested-title {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .nested-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .nested-chevron {
+      width: 13px;
+      height: 13px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease, color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .nested-item.is-open > .nested-trigger .nested-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .nested-details {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      opacity: 0;
+    }
+
+    .nested-item.is-open > .nested-details {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .nested-details-inner {
+      overflow: hidden;
+    }
+
+    .nested-details-content {
+      padding: 2px 0 14px 0;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .project-tag {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      background-color: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .edu-block {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .edu-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       7. /certifications & /contact Rows
+       ========================================================================== */
+    .simple-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .row-sub {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .row-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .cert-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 10px;
+      margin: 0 -10px;
+      width: calc(100% + 20px);
+      border-bottom: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .cert-row:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .cert-row:hover .row-meta {
+      color: var(--text-primary);
+    }
+
+    .cert-meta-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cert-ext-arrow {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: inline-block;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+
+    .cert-row:hover .cert-ext-arrow {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .contact-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .contact-value {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.18s ease;
+    }
+
+    a.contact-value:hover,
+    button.contact-value:hover {
+      color: var(--accent);
+    }
+
+    .copied-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(2px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+    }
+
+    .copied-pill.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       8. /tools Grouped Pills
+       ========================================================================== */
+    .tools-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .tools-group {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 12px 20px;
+      align-items: baseline;
+    }
+
+    .tools-cat {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tool-pill {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      background-color: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .tool-pill:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       9. Footer
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 44px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       10. Responsive & Accessibility
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      main {
+        padding-top: 48px;
+        padding-bottom: 64px;
+      }
+
+      .section {
+        padding-top: 44px;
+        margin-top: 44px;
+      }
+
+      .exp-trigger,
+      .exp-static,
+      .nested-trigger,
+      .edu-block,
+      .simple-row,
+      .cert-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .row-meta {
+        text-align: left;
+      }
+
+      .tools-group {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status-dot-ping {
+        animation: none;
+      }
+
+      .wave-hand.is-waving {
+        animation: none;
+      }
+
+      .greeting-btn,
+      .greeting-word,
+      .greeting-word.is-outgoing,
+      .greeting-word.is-incoming {
+        transition: opacity 0.18s ease !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       Top Navigation Bar
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="monogram" aria-label="Sai Anumolu — Home">
+        SA<span class="monogram-dot">.</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#experience" class="nav-link">/experience</a>
+          <a href="#certifications" class="nav-link">/certifications</a>
+          <a href="#tools" class="nav-link">/tools</a>
+          <a href="#contact" class="nav-link">/contact</a>
+        </nav>
+
+        <button
+          id="theme-toggle"
+          type="button"
+          class="theme-toggle"
+          aria-label="Toggle dark and light theme"
+          title="Toggle theme"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       Main Editorial Column
+       ====================================================================== -->
+  <main class="container">
+    <!-- 1. Hero / Intro -->
+    <section aria-label="Introduction">
+      <h1 class="hero-headline">
+        <button
+          id="greeting-btn"
+          type="button"
+          class="greeting-btn"
+          title="Portuguese — Click to cycle greeting"
+          aria-label="Greeting: Olá! Click to cycle languages"
+        >
+          <span id="greeting-word" class="greeting-word" aria-live="polite">Olá!</span>
+        </button>
+        <span class="hero-name">I'm Sai Anumolu</span>
+      </h1>
+
+      <!-- Offscreen width measurer matching hero headline font -->
+      <span id="greeting-measurer" class="greeting-measurer" aria-hidden="true"></span>
+
+      <p class="hero-bio">
+        I work with Microsoft Dynamics, turning complex business processes into systems that just work. From building apps, plugins, and automations in CRM to working with ERP in Finance & Operations, I enjoy exploring how technology solves real-world problems. Outside work, I’m usually messing around with new tech, writing code, or getting carried away with something interesting. <button type="button" id="say-hello-trigger" class="say-hello-trigger">Say hello!<span class="wave-hand" aria-hidden="true">👋</span></button>
+      </p>
+
+      <div class="status-line">
+        <span class="status-dot-wrap" aria-hidden="true">
+          <span class="status-dot-ping"></span>
+          <span class="status-dot-core"></span>
+        </span>
+        <span>
+          Currently <span class="status-strong">Executive Software Engineering</span> at PMJ Gems &amp; Jewellers Pvt Ltd
+        </span>
+      </div>
+    </section>
+
+    <!-- 2. /experience -->
+    <section id="experience" class="section" aria-labelledby="heading-experience">
+      <div class="section-header">
+        <h2 id="heading-experience" class="section-heading">/experience</h2>
+        <a
+          href="https://drive.google.com/file/d/10zWtwyYU_IT6a7YpotXj24r6jxI4eXbe/view?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="action-link"
+        >
+          Download CV ↗
+        </a>
+      </div>
+
+      <div class="row-list">
+        <!-- Row 1: PMJ Gems & Jewellers (Expandable) -->
+        <article class="exp-item" data-expandable>
+          <button type="button" class="exp-trigger" aria-expanded="false">
+            <div class="exp-left">
+              <span class="exp-company">PMJ Gems &amp; Jewellers Pvt Ltd</span>
+              <span class="exp-role">Executive Software Engineering</span>
+            </div>
+            <div class="exp-right">
+              <span class="exp-badge-current">Current</span>
+              <svg class="exp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </button>
+          <div class="exp-details">
+            <div class="exp-details-inner">
+              <div class="exp-details-content">
+                <div class="exp-meta-line">Full-time · On-site · Hyderabad, Telangana, India</div>
+                Building and supporting enterprise software engineering initiatives across Microsoft Dynamics 365 CRM, Power Platform, and D365 Finance &amp; Operations (F&amp;O) / ERP.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 2: iNotch (Expandable with Nested Client Projects) -->
+        <article class="exp-item" data-expandable>
+          <button type="button" class="exp-trigger" aria-expanded="false">
+            <div class="exp-left">
+              <span class="exp-company">iNotch</span>
+              <span class="exp-role">MS Dynamics CRM Developer</span>
+            </div>
+            <div class="exp-right">
+              <span>Feb 2024 – Aug 2026</span>
+              <svg class="exp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </button>
+          <div class="exp-details">
+            <div class="exp-details-inner">
+              <div class="exp-details-content">
+                <div class="exp-meta-line">Full-time · Remote · Chennai, Tamil Nadu, India</div>
+                <div class="nested-projects-header">Client Projects (3)</div>
+
+                <div class="nested-projects">
+                  <!-- Nested Project 1: DSG Customer Onboarding -->
+                  <div class="nested-item" data-nested-expandable>
+                    <button type="button" class="nested-trigger" aria-expanded="false">
+                      <span class="nested-title">DSG Customer Onboarding (Fidelity National Financial)</span>
+                      <span class="nested-right">
+                        <span>Mar 2025 – Aug 2026</span>
+                        <svg class="nested-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </span>
+                    </button>
+                    <div class="nested-details">
+                      <div class="nested-details-inner">
+                        <div class="nested-details-content">
+                          Developed and customized a Microsoft Dynamics 365 CRM onboarding solution for DSG (a division of Fidelity National Financial) enabling external users to submit info/documents and officers to review and approve. Configured entities, fields, relationships, forms, views, business rules, security roles, and ribbon customizations; built JavaScript, C# plugins, workflows, Power Automate flows, custom pages in Model-driven apps, Power Pages, and features like Verify to Fly and Offer Compensation.
+                          <div class="project-tags">
+                            <span class="project-tag">Dynamics 365 CRM</span>
+                            <span class="project-tag">Power Apps</span>
+                            <span class="project-tag">Power Automate</span>
+                            <span class="project-tag">Power Pages</span>
+                            <span class="project-tag">JavaScript</span>
+                            <span class="project-tag">C#</span>
+                            <span class="project-tag">Plugins</span>
+                            <span class="project-tag">XRM Toolbox</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Nested Project 2: Records Center (UST) -->
+                  <div class="nested-item" data-nested-expandable>
+                    <button type="button" class="nested-trigger" aria-expanded="false">
+                      <span class="nested-title">Records Center (UST)</span>
+                      <span class="nested-right">
+                        <span>May 2024 – Mar 2025</span>
+                        <svg class="nested-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </span>
+                    </button>
+                    <div class="nested-details">
+                      <div class="nested-details-inner">
+                        <div class="nested-details-content">
+                          Built a Dynamics 365 CRM-based Records Center app for managing physical/electronic document requests, tracking, notifications, and reviews using CRM customizations, plugins, JavaScript, workflows, Azure Functions, Canvas Apps, Power Automate, security roles, SQL, and XRM Toolbox; also created functional design docs, user guides, and unit test cases.
+                          <div class="project-tags">
+                            <span class="project-tag">Dynamics 365 CRM</span>
+                            <span class="project-tag">Plugins</span>
+                            <span class="project-tag">JavaScript</span>
+                            <span class="project-tag">Workflows</span>
+                            <span class="project-tag">Azure Functions</span>
+                            <span class="project-tag">Canvas Apps</span>
+                            <span class="project-tag">Power Automate</span>
+                            <span class="project-tag">SQL</span>
+                            <span class="project-tag">XRM Toolbox</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Nested Project 3: Done Deals (Southwestern Airways) -->
+                  <div class="nested-item" data-nested-expandable>
+                    <button type="button" class="nested-trigger" aria-expanded="false">
+                      <span class="nested-title">Done Deals (Southwestern Airways)</span>
+                      <span class="nested-right">
+                        <span>Feb 2024 – Apr 2024</span>
+                        <svg class="nested-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </span>
+                    </button>
+                    <div class="nested-details">
+                      <div class="nested-details-inner">
+                        <div class="nested-details-content">
+                          Worked during internship/training on CRM customization, entity/field setup, forms, views, relationships, JavaScript, workflows, Power Automate, SQL validation, security configuration, testing, and debugging.
+                          <div class="project-tags">
+                            <span class="project-tag">Dynamics 365 CRM</span>
+                            <span class="project-tag">JavaScript</span>
+                            <span class="project-tag">Workflows</span>
+                            <span class="project-tag">Power Automate</span>
+                            <span class="project-tag">SQL</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Education Sub-Row -->
+      <div class="edu-block">
+        <div class="exp-left">
+          <span class="edu-label">Education</span>
+          <span class="exp-company">Malla Reddy (MR) Deemed to be University</span>
+          <span class="exp-role">Bachelor of Technology (BTech)</span>
+        </div>
+        <div class="exp-right">
+          <span>Nov 2020 – May 2024</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. /certifications -->
+    <section id="certifications" class="section" aria-labelledby="heading-certifications">
+      <div class="section-header">
+        <h2 id="heading-certifications" class="section-heading">/certifications</h2>
+      </div>
+
+      <div class="row-list">
+        <a
+          href="https://drive.google.com/file/d/13V082exRELh2_VutCkZys4VKrv5zXN0e/view?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cert-row"
+          aria-label="Open PL-900: Microsoft Power Platform Fundamentals certificate PDF in a new tab"
+        >
+          <div class="row-main">
+            <span class="row-title">PL-900: Microsoft Power Platform Fundamentals</span>
+            <span class="row-sub">GTechLearn</span>
+          </div>
+          <span class="cert-meta-wrap">
+            <span class="row-meta">Credential ID: GTL-14746-G6Z2</span>
+            <span class="cert-ext-arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+
+        <a
+          href="https://drive.google.com/file/d/1AMBs7k6cAZaUwLe-DfiEYVeJXv3pC-io/view?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cert-row"
+          aria-label="Open MB-910: Microsoft Dynamics 365 Fundamentals (CRM) certificate PDF in a new tab"
+        >
+          <div class="row-main">
+            <span class="row-title">MB-910: Microsoft Dynamics 365 Fundamentals (CRM)</span>
+            <span class="row-sub">GTechLearn</span>
+          </div>
+          <span class="cert-meta-wrap">
+            <span class="row-meta">Credential ID: GTL-14748-H5W6</span>
+            <span class="cert-ext-arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+
+        <a
+          href="https://drive.google.com/file/d/17IbxOiXSJ9jEMDPSOiBz7l1l_MktlT3z/view?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cert-row"
+          aria-label="Open Microsoft Certified: Azure Fundamentals certificate PDF in a new tab"
+        >
+          <div class="row-main">
+            <span class="row-title">Microsoft Certified: Azure Fundamentals</span>
+            <span class="row-sub">Microsoft · Issued May 7, 2023</span>
+          </div>
+          <span class="cert-meta-wrap">
+            <span class="row-meta">Certiport ID: sVGh-XMSy</span>
+            <span class="cert-ext-arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+
+        <a
+          href="https://drive.google.com/file/d/1fNP82cmKcev3M2zcNiizjUf5IIxmssI3/view?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cert-row"
+          aria-label="Open Microsoft Technology Associate: Introduction to Programming using Python certificate PDF in a new tab"
+        >
+          <div class="row-main">
+            <span class="row-title">Microsoft Technology Associate: Introduction to Programming using Python</span>
+            <span class="row-sub">Microsoft · Issued April 29, 2022</span>
+          </div>
+          <span class="cert-meta-wrap">
+            <span class="row-meta">Certiport ID: Rz6Q-4TpH</span>
+            <span class="cert-ext-arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. /tools -->
+    <section id="tools" class="section" aria-labelledby="heading-tools">
+      <div class="section-header">
+        <h2 id="heading-tools" class="section-heading">/tools</h2>
+      </div>
+
+      <div class="tools-groups">
+        <div class="tools-group">
+          <div class="tools-cat">Platforms &amp; ERP</div>
+          <div class="tools-list">
+            <span class="tool-pill">Microsoft Dynamics 365 CRM</span>
+            <span class="tool-pill">D365 Finance &amp; Operations (F&amp;O)</span>
+            <span class="tool-pill">Power Apps (Model-driven &amp; Canvas)</span>
+            <span class="tool-pill">Power Automate</span>
+            <span class="tool-pill">Microsoft Power Pages</span>
+            <span class="tool-pill">Microsoft Copilot Studio</span>
+          </div>
+        </div>
+
+        <div class="tools-group">
+          <div class="tools-cat">Development &amp; Automation</div>
+          <div class="tools-list">
+            <span class="tool-pill">C#</span>
+            <span class="tool-pill">Plugins</span>
+            <span class="tool-pill">JavaScript</span>
+            <span class="tool-pill">Azure Functions</span>
+            <span class="tool-pill">SQL</span>
+            <span class="tool-pill">HTML</span>
+            <span class="tool-pill">CSS</span>
+            <span class="tool-pill">XRM Toolbox</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. /contact -->
+    <section id="contact" class="section" aria-labelledby="heading-contact">
+      <div class="section-header">
+        <h2 id="heading-contact" class="section-heading">/contact</h2>
+      </div>
+
+      <div class="row-list">
+        <div class="simple-row">
+          <span class="contact-label">Email</span>
+          <button id="copy-email-btn" type="button" class="contact-value" title="Click to copy email address">
+            <span id="copied-pill" class="copied-pill" aria-live="polite">Copied!</span>
+            <span>saianumolu7@gmail.com</span>
+          </button>
+        </div>
+
+        <div class="simple-row">
+          <span class="contact-label">Location</span>
+          <span class="contact-value">Greater Hyderabad (On-site · Hybrid · Remote)</span>
+        </div>
+
+        <div class="simple-row">
+          <span class="contact-label">LinkedIn</span>
+          <a
+            href="https://www.linkedin.com/in/saianumolu07/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-value"
+          >
+            linkedin.com/in/saianumolu ↗
+          </a>
+        </div>
+
+        <div class="simple-row">
+          <span class="contact-label">GitHub</span>
+          <a
+            href="https://github.com/SAIANUMOLU07"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-value"
+          >
+            github.com/saianumolu ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       Footer
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Sai Anumolu</span>
+      <span>Last updated: Dec 2026 · Hyderabad, India</span>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       Vanilla JavaScript (Zero External Dependencies)
+       ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const root = document.documentElement;
+
+      /* --------------------------------------------------------------------
+         1. Theme Persistence & Toggle (Safe for Sandboxed Iframes)
+         -------------------------------------------------------------------- */
+      let applyGreetingColor = null;
+
+      try {
+        const savedTheme = localStorage.getItem('sa-portfolio-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          root.setAttribute('data-theme', savedTheme);
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted preview iframes
+      }
+
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+          const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          const next = current === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('sa-portfolio-theme', next);
+          } catch (err) {
+            // Ignore storage errors
+          }
+          if (typeof applyGreetingColor === 'function') {
+            applyGreetingColor();
+          }
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         2. Sequential Single-Element Multi-Language Greeting Cycle
+         -------------------------------------------------------------------- */
+      const greetings = [
+        { text: 'Olá!', lang: 'Portuguese', dark: '#34d399', light: '#059669' },
+        { text: 'Namaste!', lang: 'Hindi', dark: '#fb923c', light: '#ea580c' },
+        { text: 'నమస్కారం!', lang: 'Telugu', dark: '#2dd4bf', light: '#0d9488' },
+        { text: 'Hallo!', lang: 'German', dark: '#fbbf24', light: '#d97706' },
+        { text: 'Ciao!', lang: 'Italian', dark: '#f87171', light: '#dc2626' },
+        { text: 'Hola!', lang: 'Spanish', dark: '#ec4899', light: '#db2777' },
+        { text: 'Bonjour!', lang: 'French', dark: '#60a5fa', light: '#2563eb' },
+        { text: '안녕하세요!', lang: 'Korean', dark: '#a78bfa', light: '#7c3aed' },
+        { text: 'こんにちは!', lang: 'Japanese', dark: '#f472b6', light: '#be185d' }
+      ];
+
+      const greetingBtn = document.getElementById('greeting-btn');
+      const greetingWord = document.getElementById('greeting-word');
+      const greetingMeasurer = document.getElementById('greeting-measurer');
+
+      if (greetingBtn && greetingWord && greetingMeasurer) {
+        let currentIndex = 0;
+        let cycleTimer = null;
+        let isPaused = false;
+        let isTransitioning = false;
+
+        const INTERVAL_MS = 3200;
+        const OUTGOING_MS = 180;
+        const INCOMING_MS = 220;
+
+        applyGreetingColor = function () {
+          const item = greetings[currentIndex];
+          const isLight = root.getAttribute('data-theme') === 'light';
+          const color = isLight ? item.light : item.dark;
+          greetingBtn.style.setProperty('--greeting-color', color);
+        };
+
+        function measureWidth(text) {
+          greetingMeasurer.textContent = text;
+          return Math.ceil(greetingMeasurer.getBoundingClientRect().width) + 4;
+        }
+
+        function syncWidth() {
+          greetingBtn.style.width = measureWidth(greetings[currentIndex].text) + 'px';
+        }
+
+        function advanceGreeting() {
+          if (isTransitioning) return;
+          isTransitioning = true;
+
+          const nextIndex = (currentIndex + 1) % greetings.length;
+          const nextItem = greetings[nextIndex];
+
+          // Phase 1: Fade out & slide up slightly (180ms)
+          greetingWord.classList.remove('is-incoming', 'is-pre-enter');
+          greetingWord.classList.add('is-outgoing');
+
+          setTimeout(function () {
+            // Phase 2: While invisible, swap text, update color & container width
+            greetingWord.classList.remove('is-outgoing');
+            greetingWord.classList.add('is-pre-enter');
+
+            currentIndex = nextIndex;
+            greetingWord.textContent = nextItem.text;
+            applyGreetingColor();
+            greetingBtn.setAttribute('title', nextItem.lang + ' — Click to cycle greeting');
+            greetingBtn.setAttribute('aria-label', nextItem.lang + ' greeting: ' + nextItem.text + ' Click to cycle languages');
+            greetingBtn.style.width = measureWidth(nextItem.text) + 'px';
+
+            // Force reflow so browser registers pre-enter position
+            void greetingWord.offsetHeight;
+
+            // Phase 3: Fade in & slide smoothly into place (220ms)
+            requestAnimationFrame(function () {
+              greetingWord.classList.remove('is-pre-enter');
+              greetingWord.classList.add('is-incoming');
+
+              setTimeout(function () {
+                isTransitioning = false;
+              }, INCOMING_MS);
+            });
+          }, OUTGOING_MS);
+        }
+
+        function startTimer() {
+          if (cycleTimer) clearInterval(cycleTimer);
+          cycleTimer = setInterval(function () {
+            if (!isPaused) {
+              advanceGreeting();
+            }
+          }, INTERVAL_MS);
+        }
+
+        greetingBtn.addEventListener('mouseenter', function () { isPaused = true; });
+        greetingBtn.addEventListener('mouseleave', function () { isPaused = false; });
+        greetingBtn.addEventListener('focus', function () { isPaused = true; });
+        greetingBtn.addEventListener('blur', function () { isPaused = false; });
+
+        greetingBtn.addEventListener('click', function () {
+          advanceGreeting();
+          startTimer();
+        });
+
+        window.addEventListener('resize', syncWidth);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(syncWidth);
+        }
+
+        applyGreetingColor();
+        syncWidth();
+        startTimer();
+      }
+
+      /* --------------------------------------------------------------------
+         3. Expandable Experience Rows & Nested Client Project Accordions
+         -------------------------------------------------------------------- */
+      const expandableItems = document.querySelectorAll('[data-expandable]');
+      expandableItems.forEach(function (item) {
+        const trigger = item.querySelector(':scope > .exp-trigger');
+        if (!trigger) return;
+
+        trigger.addEventListener('click', function () {
+          const isOpen = item.classList.toggle('is-open');
+          trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      });
+
+      const nestedExpandableItems = document.querySelectorAll('[data-nested-expandable]');
+      nestedExpandableItems.forEach(function (item) {
+        const trigger = item.querySelector(':scope > .nested-trigger');
+        if (!trigger) return;
+
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isOpen = item.classList.toggle('is-open');
+          trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      });
+
+      /* --------------------------------------------------------------------
+         4. Safe Email Copy to Clipboard (execCommand Fallback for Iframes)
+         -------------------------------------------------------------------- */
+      const copyEmailBtn = document.getElementById('copy-email-btn');
+      const copiedPill = document.getElementById('copied-pill');
+      let copiedTimer = null;
+
+      function showCopiedFeedback() {
+        if (!copiedPill) return;
+        copiedPill.classList.add('is-visible');
+        if (copiedTimer) clearTimeout(copiedTimer);
+        copiedTimer = setTimeout(function () {
+          copiedPill.classList.remove('is-visible');
+        }, 1800);
+      }
+
+      function copyTextSafely(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showCopiedFeedback();
+            return;
+          }
+        } catch (err) {
+          // Fallback below
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(showCopiedFeedback).catch(function () {});
+        }
+      }
+
+      if (copyEmailBtn) {
+        copyEmailBtn.addEventListener('click', function () {
+          copyTextSafely('saianumolu7@gmail.com');
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         5. "Say hello!" Interactive Waving Hand Trigger (No Page Jump)
+         -------------------------------------------------------------------- */
+      const sayHelloTrigger = document.getElementById('say-hello-trigger');
+      if (sayHelloTrigger) {
+        const waveHand = sayHelloTrigger.querySelector('.wave-hand');
+        let waveTimer = null;
+
+        sayHelloTrigger.addEventListener('click', function () {
+          if (!waveHand) return;
+          if (waveTimer) clearTimeout(waveTimer);
+
+          // Reset & reflow so rapid/repeat clicks cleanly restart the wave
+          waveHand.classList.remove('is-waving');
+          void waveHand.offsetWidth;
+          waveHand.classList.add('is-waving');
+
+          waveTimer = setTimeout(function () {
+            waveHand.classList.remove('is-waving');
+          }, 1650);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
